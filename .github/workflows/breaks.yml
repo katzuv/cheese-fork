@@ -1,0 +1,24 @@
+name: Get Breaks
+on:
+  workflow_dispatch:
+  schedule: [{cron: '20 5 * * SUN'}]
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+      - run: pip install requests
+      - run: python ci/get_breaks.py
+      - run: |
+          git config user.name "actions"
+          git config user.email "actions@github.com"
+          git add break-days.js
+          git diff --staged --quiet || (git commit -m "Update Technion break dates" && git push)
+  keep:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: {actions: write}
+    steps: [{uses: liskin/gh-workflow-keepalive@v1}]
