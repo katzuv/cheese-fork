@@ -1,6 +1,6 @@
 'use strict';
 
-/* global introJs, ColorHash, BootstrapDialog, ics, JsDiff, firebase, firebaseui, gtag */
+/* global introJs, ColorHash, BootstrapDialog, ics, JsDiff, firebase, firebaseui, gtag, breakDays */
 /* global CourseManager, CourseSelect, CourseButtonList, CourseExamInfo, CourseCalendar, CourseFeedback */
 /* global courses_from_rishum, availableSemesters, currentSemester, scheduleSharingUserId */
 
@@ -830,6 +830,20 @@
             if (!calendar) {
                 errorEmptySchedule();
                 return;
+            }
+            
+            // Inject holiday exclusions into recurring events
+            if (typeof breakDays !== 'undefined') {
+                var holidayDates = (breakDays.list || []).concat(breakDays.manual || []);
+                if (holidayDates.length > 0) {
+                    calendar = calendar.replace(/(DTSTART;TZID=Asia\/Jerusalem:(\d{8}T\d{6})\r\n[^\r]*RRULE:[^\r]+)/g, 
+                        function(fullMatch, captured, timestamp) {
+                            var timePart = timestamp.substring(8); // Extract T######
+                            var excludeLine = '\r\nEXDATE;TZID=Asia/Jerusalem:' + 
+                                holidayDates.map(function(d) { return d + timePart; }).join(',');
+                            return captured + excludeLine;
+                        });
+                }
             }
 
             var calFilePath = firebase.auth().currentUser.uid + '/' + semesterFriendlyNameForFileName(currentSemester) + '.ics';
