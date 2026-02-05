@@ -29,7 +29,8 @@ try:
             if match:
                 vals = match.group(1)
                 manual = [m.group(1) for m in re.finditer(r"['\"](\d{8})['\"]", vals)]
-    except: pass
+    except Exception as e:
+        print(f"Note: Could not read manual dates from existing file: {e}")
     
     with open('break-days.js', 'w') as out:
         out.write(f"// Technion break dates cache\n")

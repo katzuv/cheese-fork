@@ -833,10 +833,11 @@
             }
             
             // Inject holiday exclusions into recurring events
+            // The regex matches DTSTART through RRULE within each VEVENT block
             if (typeof breakDays !== 'undefined') {
                 var holidayDates = (breakDays.list || []).concat(breakDays.manual || []);
                 if (holidayDates.length > 0) {
-                    calendar = calendar.replace(/(DTSTART;TZID=Asia\/Jerusalem:(\d{8}T\d{6})\r\n[^\r]*RRULE:[^\r]+)/g, 
+                    calendar = calendar.replace(/(DTSTART;TZID=Asia\/Jerusalem:(\d{8}T\d{6})[\s\S]*?RRULE:[^\r\n]+)/g, 
                         function(fullMatch, captured, timestamp) {
                             var timePart = timestamp.substring(8); // Extract T######
                             var excludeLine = '\r\nEXDATE;TZID=Asia/Jerusalem:' + 

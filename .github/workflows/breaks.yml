@@ -14,7 +14,7 @@ jobs:
           git config user.name "actions"
           git config user.email "actions@github.com"
           git add break-days.js
-          git diff --staged --quiet || (git commit -m "breaks" && git push)
+          git diff --staged --quiet || (git commit -m "Update Technion break dates" && git push)
   keep:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
